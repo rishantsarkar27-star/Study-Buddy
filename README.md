@@ -94,12 +94,7 @@ study-buddy/
 
 Open `index.html` in a modern web browser. No installation is required.
 
-## Deployment
-
-1. Push `index.html` and `README.md` to a public GitHub repository.
-2. In the repository, open **Settings**, then **Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**, choose the `main` branch and the `/ (root)` folder, and save.
-4. The site is published at `https://<username>.github.io/<repository>/` and opens without a login.
+## Deployment: The site is published at `https://rishantsarkar27-star.github.io/Study-Buddy/` and opens without a login.
 
 ## Testing
 
