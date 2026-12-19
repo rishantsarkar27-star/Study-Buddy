@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=localStorage.getItem("studybuddy.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>Study Buddy – Smart Study Planner</title>
+<style>
+:root{--ink:#241b52;--paper:#f1ecff;--dot:#cdc2f6;--yel:#f2e85c;--pink:#ffa3b5;--mint:#b5e39c;--sky:#c6c9ff;--peach:#ffd28a;--blue:#4a3df0;--mut:#5f5a85;--bad:#c0245a;--rd:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper) radial-gradient(var(--dot) 1.5px,transparent 1.8px) 0 0/22px 22px}
+header,main{max-width:980px;margin:auto;padding:0 14px}
+header{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end;padding-top:20px;padding-bottom:18px}
+h1,h2,.big{font-family:var(--rd)}
+h1{margin:0 0 10px;font-size:clamp(2rem,9vw,3rem);line-height:1;letter-spacing:-.02em;text-shadow:3px 3px 0 var(--yel)}
+h2{font-size:1.15rem;margin:0 0 12px}
+main{display:grid;gap:18px;padding-bottom:44px}
+.card{background:var(--card);border:2px solid var(--edge);border-radius:18px;padding:16px;box-shadow:4px 4px 0 var(--edge)}
+.say{display:flex;align-items:center;gap:12px}
+.owl{font-size:1.9rem;width:52px;height:52px;flex:none;display:grid;place-items:center;background:var(--yel);border:2px solid var(--edge);border-radius:50%}
+#say{position:relative;margin:0;padding:8px 12px;background:var(--surf);border:2px solid var(--edge);border-radius:14px;font-size:.92rem;max-width:440px}
+#say::before{content:"";position:absolute;left:-8px;top:50%;width:12px;height:12px;background:var(--surf);border:solid var(--edge);border-width:0 0 2px 2px;transform:translateY(-50%) rotate(45deg)}
+.grid,.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.grid .card:nth-child(1){background:var(--s1)}.grid .card:nth-child(2){background:var(--s2)}.grid .card:nth-child(3){background:var(--s3)}
+.big{font-size:2rem;font-weight:800;line-height:1.15}
+.mut{color:var(--mut);font-size:.88rem}
+.grid .mut{color:var(--ink);opacity:.75}
+label{display:block;font-size:.84rem;font-weight:600;color:var(--mut);margin-bottom:3px}
+input,select,button{font:inherit;width:100%;padding:9px 12px;border-radius:12px;border:2px solid var(--edge);background:var(--surf);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{width:auto;cursor:pointer;background:var(--btn);color:#fff;font-weight:700;border-radius:99px;padding:9px 18px;box-shadow:2px 2px 0 var(--edge)}
+button:active{transform:translate(2px,2px);box-shadow:none}
+button.ghost{background:var(--surf);color:var(--ink)}
+button.del{background:var(--surf);color:var(--bad);border-color:var(--bad);box-shadow:2px 2px 0 var(--bad)}
+.acts{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.err{display:block;color:var(--bad);font-size:.8rem;min-height:1.1em}
+#alerts{background:none;border:0;box-shadow:none;padding:0}
+.notes{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.alert{position:relative;margin:0;padding:18px 14px 12px;border:2px solid var(--edge);border-radius:4px 4px 18px 4px;box-shadow:3px 3px 0 var(--edge);font-weight:600}
+.alert::before{content:"📌";position:absolute;top:-13px;left:12px;font-size:1.1rem}
+.alert:nth-child(odd){transform:rotate(-1.1deg)}.alert:nth-child(even){transform:rotate(1deg)}
+.alert.warn{background:var(--peach)}.alert.bad{background:var(--pink)}.alert.ok{background:var(--mint)}.alert.info{background:var(--sky)}
+.bar{height:20px;border:2px solid var(--edge);border-radius:99px;background:var(--surf);overflow:hidden}
+#pb{height:32px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .4s}
+#pbar{background:repeating-linear-gradient(-45deg,#4a3df0 0 10px,#6b60f5 10px 20px)}
+#pbar.done{background:#7bd88f}
+.week{display:flex;gap:6px}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.col{width:100%;max-width:60px;height:100px;border:2px solid var(--edge);border-radius:12px;background:var(--surf);display:flex;align-items:flex-end;overflow:hidden}
+.col i{display:block;width:100%;background:var(--blue);border-top:2px solid var(--edge);border-radius:0}
+.day.now .col{background:var(--yel)}
+.day b{font-family:var(--rd);padding:0 8px;border-radius:99px}
+.day.now b{background:var(--ink);color:var(--onink)}
+.day small,.day em{font-size:.72rem;color:var(--ink);font-style:normal}
+.row{display:grid;grid-template-columns:minmax(64px,110px) 1fr minmax(96px,auto);gap:8px;align-items:center;margin:8px 0;font-size:.9rem;font-weight:600}
+.row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .bar{height:20px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.item{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 12px;border:2px solid var(--edge);border-left:10px solid var(--c,var(--edge));border-radius:12px;background:var(--surf)}
+.dots{color:#f08c00;letter-spacing:1px}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.hd h2{margin:0}
+body{transition:background-color .8s}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.g{position:absolute;white-space:nowrap;font-family:var(--rd);font-weight:700;line-height:1;opacity:.85;color:var(--gc);transform:rotate(var(--r));animation:gin .9s both,gdrift var(--d) ease-in-out infinite alternate}
+.g.w{text-transform:uppercase;letter-spacing:.05em;font-weight:800}.g.t{font-style:italic}.g.r{font-style:normal;font-weight:600}.g.sk{line-height:0}.g.sk svg{display:block}
+@keyframes gin{from{opacity:0}}
+@keyframes gdrift{to{transform:rotate(calc(var(--r) + 8deg)) translateY(-12px)}}
+@media(max-width:1040px){.g{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.g{animation:none}}
+.card label,.card .mut{color:var(--ink)}
+.err:not(:empty){display:inline-block;background:var(--surf);border:1.5px solid var(--bad);border-radius:8px;padding:2px 8px;margin-top:4px}
+
+:root{--edge:#241b52;--surf:#fff;--card:rgba(153,153,0,.96);--s1:#f5f0a6;--s2:#e2efa2;--s3:#ffe0a3;--onink:#fff;--btn:#4a3df0}
+html[data-theme=dark]{color-scheme:dark;--ink:#f4f1d0;--edge:#6a5fe0;--paper:#15112e;--dot:#2a2354;--mut:#b4aed9;--surf:#231d45;--card:rgba(90,90,0,.95);--s1:#6b6420;--s2:#48601f;--s3:#6b4a1c;--yel:#e6dc55;--pink:#6b2a3d;--mint:#2c5a3a;--sky:#33306b;--peach:#6b4a1c;--bad:#ff7d9d;--blue:#8a80ff;--onink:#1a1530}
+*,*::before,*::after{transition:background-color .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease,filter .45s ease}
+html[data-theme=dark] .g{filter:brightness(1.55)}
+.sw{position:relative;width:68px;height:34px;padding:0;background:var(--surf)}
+.sw .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--yel);display:grid;place-items:center;font-size:.8rem;line-height:1;transition:transform .35s cubic-bezier(.4,0,.2,1),background-color .45s}
+html[data-theme=dark] .sw .knob{transform:translateX(34px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+.fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease}
+.fold>div{min-height:0;overflow:hidden;padding:4px;margin:-4px}
+.fold.min{grid-template-rows:0fr}
+.fold.min>div{visibility:hidden;transition:visibility 0s .35s}
+.ic{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--surf);color:var(--ink)}
+.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#htog[aria-expanded=true] .i-max,#htog[aria-expanded=false] .i-min{display:none}
+h2 small{font-size:.85rem;font-weight:600;opacity:.8}
+.chip{padding:5px 12px;font-size:.85rem;box-shadow:none;background:var(--surf);color:var(--ink)}
+.chip.on,.chip[aria-pressed=true]{background:var(--yel);color:#241b52}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tip{padding:10px 12px;margin-bottom:10px;background:var(--surf);border:2px solid var(--edge);border-radius:12px}
+.tip b{display:block}.tip p{margin:4px 0 8px;font-size:.92rem}
+.tbox{position:relative;width:150px;height:150px;margin:0 auto}
+.tbox svg{width:100%;height:100%}
+.rt{fill:none;stroke:var(--surf);stroke-width:9}
+.rp{fill:none;stroke:var(--blue);stroke-width:9;stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:0;transition:stroke-dashoffset .3s linear}
+#tdisp{position:absolute;inset:0;display:grid;place-items:center;font:700 1.9rem var(--rd)}
+.row{cursor:pointer}.row[aria-pressed=true]{background:rgba(255,255,255,.3);border-radius:10px}
+.alert span{display:block;font-weight:400;font-size:.85rem;margin-top:2px}
+.grid .card:nth-child(4){background:var(--s2)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--ink);color:var(--onink);border:2px solid var(--edge);border-radius:14px;z-index:5}
+.toast[hidden]{display:none}.toast button{padding:4px 12px;background:var(--yel);color:#241b52;box-shadow:none}
+header{display:block;max-width:none;margin:0;padding:0}
+.appbar{background:var(--surf);border-bottom:2px solid var(--edge)}
+.in{max-width:980px;margin:auto;padding:10px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;flex:none;display:grid;place-items:center;background:var(--btn);border:2px solid var(--edge);border-radius:12px}
+.logo svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.appbar h1{font-size:1.3rem;margin:0;text-shadow:2px 2px 0 var(--yel)}
+.appbar .mut{margin:0;font-size:.8rem}
+.pill{display:inline-block;padding:4px 12px;border:1.5px solid var(--edge);border-radius:99px;background:var(--surf);font-size:.82rem;font-weight:700;color:var(--ink)}
+#streak{background:var(--s3)}
+.menu{position:relative}.menu summary{list-style:none;cursor:pointer;padding:7px 14px;border:2px solid var(--edge);border-radius:99px;background:var(--surf);font-weight:700;font-size:.9rem}
+.menu summary::-webkit-details-marker{display:none}
+.mpop{position:absolute;right:0;top:calc(100% + 6px);display:grid;gap:6px;padding:8px;background:var(--surf);border:2px solid var(--edge);border-radius:12px;z-index:6;min-width:190px}
+.buddy{max-width:980px;margin:16px auto 4px;padding:0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.k{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+#weak{font-size:1.5rem;display:flex;align-items:center}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;margin-right:7px}
+.pr{display:flex;align-items:baseline;gap:8px;margin:2px 0 6px}
+#alerts h2{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin:0}
+.alert{display:flex;gap:10px;padding:12px 14px;border-radius:14px}
+.alert::before{content:none}
+.alert:nth-child(odd),.alert:nth-child(even){transform:none}
+.alert .chip{margin-top:8px}
+.ai{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--onink);display:grid;place-items:center;font:700 .8rem var(--rd);font-style:normal}
+.two{display:grid;gap:18px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+#f{grid-template-columns:1fr}
+.lr{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seg{gap:0;border:2px solid var(--edge);border-radius:99px;overflow:hidden}.seg .chip{border:0;border-radius:0}
+.row{display:block}.rh{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+.row .bar{height:14px}
+</style></head><body>
+<div id="bg" aria-hidden="true"></div>
+<header class="appbar"><div class="in">
+<div class="brand"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11M9 8h6"/></svg></div><div><h1>Study Buddy</h1><p class="mut">Smart Study Planner · saved locally in your browser</p></div></div>
+<div class="acts" style="align-items:center"><span class="pill" id="streak">🔥 0-day streak</span><button id="theme" class="sw" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode"><span class="knob" aria-hidden="true">☀️</span></button>
+<details class="menu" id="menu"><summary>Demo &amp; Data</summary><div class="mpop"><button type="button" class="ghost" id="mload">Load sample data</button><button type="button" class="del" id="mclear">Clear all entries</button></div></details></div>
+</div></header>
+<div class="buddy"><div class="say"><div class="owl" aria-hidden="true">🦉</div><p id="say"></p></div><div class="mut" id="world"></div></div>
+<main>
+<section class="card" id="alerts" aria-live="polite"></section>
+<section class="grid kpis">
+<div class="card"><div class="mut k">Last 7 days</div><div class="big" id="total">0 hrs</div><div class="mut" id="totsub"></div></div>
+<div class="card"><div class="hd"><div class="mut k">Weekly goal progress</div><button type="button" class="chip" id="egoal">Edit goal</button></div>
+<div class="pr"><span class="big" id="ppct">0%</span><span class="mut" id="pof"></span></div>
+<div class="bar" id="pb" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Weekly goal progress"><i id="pbar" style="width:0"></i></div>
+<p class="mut" id="ptxt" style="margin:6px 0 0"></p>
+<div id="gedit" hidden style="margin-top:8px"><label for="goal">Weekly goal (hours)</label><input id="goal" type="number" min="1" max="100" step="0.5"><span class="err" id="e-goal"></span></div></div>
+<div class="card"><div class="mut k">Weakest subject</div><div class="big" id="weak">–</div><div class="mut" id="weakn"></div></div>
+<div class="card"><div class="mut k">All-time total</div><div class="big" id="alltime">0 hrs</div><div class="mut" id="allsub"></div></div>
+</section>
+<div class="two">
+<section class="card"><h2 id="ftitle">Log Study Session</h2><p class="mut">Record what you studied and how confident you feel.</p>
+<form id="f" class="form" novalidate>
+<div><div class="lr"><label for="date">Date <b aria-hidden="true">*</b></label><span class="acts"><button type="button" class="chip" data-d="0">Today</button><button type="button" class="chip" data-d="-1">Yesterday</button></span></div><input id="date" name="date" type="date"><span class="err" id="e-date"></span></div>
+<div><label for="subject">Subject <b aria-hidden="true">*</b></label><input id="subject" name="subject" list="subs" maxlength="40" placeholder="e.g. Maths, Science, English..." autocomplete="off"><datalist id="subs"></datalist><div class="acts" id="schips" style="margin-top:6px"></div><span class="err" id="e-subject"></span></div>
+<div><label for="topic">Topic or notes (optional)</label><input id="topic" name="topic" maxlength="60" placeholder="e.g. Algebra, chemical bonding, essay outline" autocomplete="off"><span class="err" id="e-topic"></span></div>
+<div><label for="minutes">Minutes studied <b aria-hidden="true">*</b></label><input id="minutes" name="minutes" type="number" min="1" max="1440" step="1" inputmode="numeric" placeholder="e.g. 45"><div class="acts" style="margin-top:6px"><button type="button" class="chip" data-m="15">15m</button><button type="button" class="chip" data-m="30">30m</button><button type="button" class="chip" data-m="45">45m</button><button type="button" class="chip" data-m="60">60m</button><button type="button" class="chip" data-m="90">90m</button></div><span class="err" id="e-minutes"></span></div>
+<div><label>Confidence (1 to 5) <b aria-hidden="true">*</b></label><select id="confidence" name="confidence" hidden><option value="">Choose…</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+<div class="acts" id="conf" role="group" aria-label="Confidence"><button type="button" class="chip" data-v="1">1 · Struggling</button><button type="button" class="chip" data-v="2">2 · Shaky</button><button type="button" class="chip" data-v="3">3 · Okay</button><button type="button" class="chip" data-v="4">4 · Good</button><button type="button" class="chip" data-v="5">5 · Confident</button></div><span class="err" id="e-confidence"></span></div>
+<div class="acts"><button id="sbtn">Save study session</button><button type="button" class="ghost" id="cancel" hidden>Cancel edit</button><span class="mut" id="msg" role="status"></span></div>
+</form></section>
+<section class="card"><div class="hd"><h2>Study time per subject</h2><div class="acts seg"><button type="button" class="chip on" data-sc="7d">Last 7 days</button><button type="button" class="chip" data-sc="all">All time</button></div></div>
+<p class="mut" id="csub"></p><div id="chart"></div></section>
+</div>
+<section class="card"><h2>Your last 7 days</h2><div class="week" id="week"></div></section>
+<section class="card"><div class="tabs" role="tablist" aria-label="Study tools">
+<button type="button" class="chip on" role="tab" data-tab="coach" aria-selected="true">Study coach</button>
+<button type="button" class="chip" role="tab" data-tab="timer" aria-selected="false">Focus timer</button>
+<button type="button" class="chip" role="tab" data-tab="exams" aria-selected="false">Exams</button></div>
+<div id="p-coach"><p class="mut">Actionable tips generated from your logs, confidence ratings and weekly target.</p><div id="coach"></div></div>
+<div id="p-timer" hidden>
+<div class="tbox"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="52"/><circle class="rp" id="tring" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/></svg><div id="tdisp">25:00</div></div>
+<p class="mut" id="tstat" style="text-align:center">Ready to focus</p>
+<div class="acts" style="justify-content:center"><button type="button" class="chip on" data-tm="25">25m Pomodoro</button><button type="button" class="chip" data-tm="15">15m</button><button type="button" class="chip" data-tm="45">45m</button><button type="button" class="chip" data-tm="60">60m</button></div>
+<div class="form" style="margin-top:12px"><div><label for="tsub">Subject to focus on</label><input id="tsub" list="subs" maxlength="40" placeholder="Subject (e.g. Science)" autocomplete="off"></div>
+<div class="acts"><button type="button" id="tstart">Start</button><button type="button" class="ghost" id="treset">Reset</button><button type="button" class="ghost" id="tlog" disabled>Log session</button></div></div></div>
+<div id="p-exams" hidden>
+<form id="xf" class="form" novalidate>
+<div><label for="xsub">Subject</label><input id="xsub" list="subs" maxlength="40" placeholder="Science" autocomplete="off"><span class="err" id="e-xsub"></span></div>
+<div><label for="xdate">Exam date</label><input id="xdate" type="date"><span class="err" id="e-xdate"></span></div>
+<div><label for="xtitle">Exam / assessment title</label><input id="xtitle" maxlength="60" placeholder="e.g. Midterm Chemistry Quiz" autocomplete="off"><span class="err" id="e-xtitle"></span></div>
+<div class="acts"><button>Add exam</button></div></form>
+<ul id="xl" style="margin-top:12px"></ul></div></section>
+<section class="card"><div class="hd"><h2>Study session history <small id="hsum"></small></h2><div class="acts"><button class="del" id="clear" type="button">Clear all</button><button class="ic" id="htog" type="button" aria-expanded="true" aria-controls="hbody" aria-label="Minimize history" title="Minimize history"><svg class="i-min" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg><svg class="i-max" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg></button></div></div>
+<div class="fold" id="hbody"><div>
+<div class="form">
+<div><label for="fs">Subject</label><select id="fs"></select></div>
+<div><label for="ff">From</label><input id="ff" type="date"></div>
+<div><label for="fto">To</label><input id="fto" type="date"></div>
+<div><label for="fq">Search</label><input id="fq" type="search" placeholder="Search subject or topic..."></div>
+<div class="acts"><button type="button" class="chip" data-pr="0">All</button><button type="button" class="chip" data-pr="7">7d</button><button type="button" class="chip" data-pr="30">30d</button><button type="button" class="ghost" id="fc">Reset filters</button></div>
+</div>
+<p class="mut" id="count"></p><ul id="list"></ul></div></div></section>
+</main>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button type="button" id="tact"></button></div>
+<script>
+const $=s=>document.querySelector(s),KEY='studybuddy.entries',GK='studybuddy.goal',f=$('#f');
+const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
+let entries=rd(KEY,[]),goal=Number(rd(GK,10))||10,editId=null;
+if(!Array.isArray(entries))entries=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(GK,JSON.stringify(goal))}catch{}};
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ds(new Date());
+const parts=s=>s.split('-').map(Number);
+const addDays=(s,n)=>{const[y,m,d]=parts(s);return ds(new Date(y,m-1,d+n))};
+const diff=(a,b)=>{const u=s=>{const[y,m,d]=parts(s);return Date.UTC(y,m-1,d)};return Math.round((u(b)-u(a))/864e5)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=m=>m>=60?`${Math.floor(m/60)}h${m%60?' '+m%60+'m':''}`:`${m}m`;
+const hrs=m=>Math.round(m/6)/10;
+const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
+const newest=(a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id));
+
+const TH=[['cs',/comp|prog|cod|inform|\bcs\b|\bit\b|ict/i,'#2b6fe6',['{ }','</>','0101','for(;;)','if/else','💻','print()','=>','404','git']],
+['hist',/hist|civic|polit|social|econ/i,'#b86b00',['1066','🏛️','⚔️','1947','📜','1789','🗿','👑','1492','🏰']],
+['sci',/sci|phys|chem|bio/i,'#0f9d8a',['E=mc²','H₂O','🧪','F=ma','🔬','DNA','⚛️','v=u+at','🧬','pH','CO₂','Δx']],
+['mat',/mat|alg|calc|geom|stat|trig/i,'#6d4bf0',['π','∑','√x','x²+y²=r²','∫','a²+b²=c²','sin θ','∞','y=mx+c','÷','≠','n!']],
+['geo',/geo|earth|map|environ/i,'#2f9e44',['🌍','🧭','⛰️','🌋','N↑','🗺️','🌊','equator','lat/long','🏜️']],
+['eng',/eng|lit|lang|writ|hindi|poet|gramm/i,'#d6336c',['Aa','❝ ❞','¶','✒️','To be…','📖','noun','verb','simile','metaphor']],
+['misc',/$^/,'#6b6b8d',['✏️','📚','💡','★','?','!','A+','📝']],
+['star',/$^/,'#f08c00',['✨','⭐','✦']]];
+const rnd=n=>{const x=Math.sin(n)*1e4;return x-Math.floor(x)};
+// Living background: each subject theme adds doodles (more minutes = more doodles); streak adds sparkles.
+// Wide screens: doodles fill the side margins beside the content; narrow screens: whole viewport.
+function place(el){
+  const W=innerWidth,mw=Math.max(0,(W-980)/2),u=+el.dataset.u,band=mw>110&&el.dataset.b==='1';
+  el.style.left=el.style.right='auto';
+  if(band)el.style[+el.dataset.s?'right':'left']=u*(mw-70)+'px';else el.style.left=u*Math.max(0,W-150)+'px';
+}
+// Topic knowledge: keyword -> related words + sketch ids. Unmatched subjects fall back to a theme sketch.
+const SK={
+cell:'<ellipse cx="24" cy="24" rx="20" ry="16"/><circle cx="24" cy="24" r="6"/><circle cx="12" cy="20" r="2"/><circle cx="35" cy="30" r="2"/><path d="M11 31q4-3 7 0"/>',
+dna:'<path d="M15 4c18 12-18 28 0 40M33 4c-18 12 18 28 0 40M19 12h10M17 24h14M19 36h10"/>',
+mito:'<ellipse cx="24" cy="24" rx="20" ry="12"/><path d="M10 24q3.5-8 7 0t7 0 7 0 7 0"/>',
+atom:'<ellipse cx="24" cy="24" rx="20" ry="8"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(120 24 24)"/><circle cx="24" cy="24" r="2.5"/>',
+flask:'<path d="M18 4h12M20 4v14L8 40q-1 4 3 4h26q4 0 3-4L28 18V4M13 32h22"/>',
+leaf:'<path d="M24 44V22M24 32C12 32 8 22 8 12c10 0 16 6 16 20M24 26c10 0 14-8 14-16-10 0-14 6-14 16"/>',
+tri:'<path d="M6 40h34L6 10zM6 34h6v6"/>',
+parab:'<path d="M4 4v40h40M10 8Q24 56 38 8"/>',
+globe:'<circle cx="24" cy="24" r="19"/><ellipse cx="24" cy="24" rx="8" ry="19"/><path d="M5 24h38M8 14h32M8 34h32"/>',
+mount:'<path d="M3 42L18 14l8 12 6-8 13 24zM14 22l4 4 4-4"/>',
+castle:'<path d="M6 42V16h6v-5h5v5h14v-5h5v5h6v26zM20 42V30a4 4 0 018 0v12"/>',
+book:'<path d="M24 12C18 8 10 8 4 10v28c6-2 14-2 20 2 6-4 14-4 20-2V10c-6-2-14-2-20 2zM24 12v28"/>',
+code:'<path d="M16 12L4 24l12 12M32 12l12 12-12 12M28 8L20 40"/>',
+quill:'<path d="M40 6C24 8 14 20 12 36l-2 8 8-2C32 40 38 30 40 6zM12 36l14-14"/>',
+pyr:'<path d="M4 40L24 8l20 32zM24 8v32"/>',
+magnet:'<path d="M10 6v18a14 14 0 0028 0V6h-9v18a5 5 0 01-10 0V6zM10 12h9M29 12h9"/>',
+sun:'<circle cx="24" cy="24" r="8"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5"/>',
+bars:'<path d="M6 42h36M10 42V26h7v16M21 42V14h7v28M32 42V22h7v20"/>'};
+const KB=[
+[/cell|mitoch|organelle|nucle/,['Nucleus','Mitochondria','Membrane','Ribosome','Cytoplasm'],['cell','mito','dna']],
+[/\bgene|\bdna|heredit|evolution/,['Genes','Chromosome','Allele','Double helix','Mutation'],['dna','cell']],
+[/plant|photosyn|ecolog|botan|leaf/,['Chlorophyll','Stomata','Glucose','Roots','Ecosystem'],['leaf','sun']],
+[/\batom|molecul|\belements?\b|periodic|\bbonds?\b|chem|\bacids?\b|\breact/,['Proton','Electron','Valence','Ion','Molecule'],['atom','flask']],
+[/magnet|electric|circuit|\bvolt|\bohm/,['Current','Voltage','Resistance','Circuit','Field'],['magnet','atom']],
+[/force|motion|newton|energy|gravity|velocity|mechanic|phys/,['Force','Velocity','Momentum','Energy','Friction'],['magnet','sun']],
+[/space|planet|solar|\bstars?\b|astro|orbit/,['Orbit','Planets','Galaxy','Eclipse','Gravity'],['sun','globe']],
+[/algebra|equation|polynom|quadrat|linear|expression/,['x + y = z','Variable','Quadratic','Factorise','Solve for x'],['parab','bars']],
+[/geom|triang|circle|angle|trig|pythag/,['Pythagoras','Hypotenuse','Angle','Radius','Theorem'],['tri','globe']],
+[/calcul|deriv|integr|limit|function|graph/,['Derivative','Integral','Limit','Slope','Function'],['parab']],
+[/\bstat|probab|\bdata\b|\bmean\b|median/,['Mean','Median','Probability','Variance','Data'],['bars']],
+[/essay|writ|grammar|poem|poet|liter|novel|story|shakes/,['Thesis','Metaphor','Narrative','Syntax','Theme'],['quill','book']],
+[/\bwars?\b|revol|ancient|empire|medieval|independ|histor|civiliz|egypt|\brom[ae]|greek|mughal/,['Empire','Revolution','Treaty','Dynasty','Timeline'],['castle','pyr','book']],
+[/\bmaps?\b|climate|river|mountain|volcan|earth|geograph|continent|weather/,['Latitude','Climate','Tectonic','Delta','Continent'],['mount','globe']],
+[/loop|code|algorithm|python|java|program|array|html/,['Loop','Variable','Array','Syntax','Bug'],['code']],
+[/\bbody|human|heart|\borgan|digest|nervous|anatomy|blood/,['Heart','Neuron','Organ','Enzyme','Blood'],['cell','dna']]];
+const DS={sci:['atom','flask'],mat:['tri','parab'],geo:['globe','mount'],hist:['castle','book'],eng:['quill','book'],cs:['code'],misc:['book']};
+const pick=(e,t)=>{const f=x=>KB.find(d=>d[0].test(x.toLowerCase())),d=(e.topic&&f(e.topic))||f(e.subject);return d?{W:d[1],S:d[2]}:{W:[],S:DS[t[0]]||['book']}};
+const hsh=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+// Living background. Every element has a stable id, so existing words never move or vanish
+// when sessions are added; they only disappear when the sessions behind them are deleted or edited.
+// History card: minimize / maximize, remembered between visits.
+function setFold(min,store){
+  const b=$('#htog'),t=min?'Maximize history':'Minimize history';
+  $('#hbody').classList.toggle('min',min);$('#hbody').inert=min;
+  b.setAttribute('aria-expanded',!min);b.setAttribute('aria-label',t);b.title=t;
+  if(store){try{localStorage.setItem('studybuddy.fold',JSON.stringify(min))}catch{}}
+}
+$('#htog').onclick=()=>setFold(!$('#hbody').classList.contains('min'),true);
+// Dark mode: follows the system until the user chooses; the choice is remembered.
+const TK='studybuddy.theme',D=()=>document.documentElement.dataset.theme==='dark';
+let tintCol=null;
+function applyTint(){document.documentElement.style.setProperty('--paper',tintCol?`color-mix(in srgb,${tintCol} 12%,${D()?'#1b1638':'#f4f1ff'})`:D()?'#15112e':'#f1ecff')}
+function syncSwitch(){const b=$('#theme');b.setAttribute('aria-checked',D());b.querySelector('.knob').textContent=D()?'🌙':'☀️'}
+function setTheme(t,store){
+  document.documentElement.dataset.theme=t;syncSwitch();applyTint();
+  if(store){try{localStorage.setItem(TK,t)}catch{}}
+}
+$('#theme').onclick=()=>setTheme(D()?'light':'dark',true);
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{if(!localStorage.getItem(TK))setTheme(e.matches?'dark':'light')})}catch{}
+function paintBg(streak){
+  const m={},bg=$('#bg'),want=new Map(),words={},rel={};
+  entries.forEach(e=>{
+    const t=TH.find(t=>t[1].test(e.subject))||TH[6];m[t[0]]=(m[t[0]]||0)+e.minutes;
+    const add=(txt,big)=>{const k=txt.toLowerCase();(words[k]=words[k]||{txt,col:t[2],big,min:0}).min+=e.minutes};
+    add(e.subject,1);if(e.topic)add(e.topic,0);
+    const key=(e.topic||e.subject).toLowerCase(),r=rel[key]||(rel[key]={min:0,col:t[2],...pick(e,t)});r.min+=e.minutes;
+  });
+  TH.forEach(([k,,col,gl],ti)=>{
+    const n=k==='star'?Math.min(14,streak*2):m[k]?Math.min(24,6+Math.floor(m[k]/12)):0;
+    for(let i=0;i<n;i++)want.set(`g-${k}-${i}`,{txt:gl[i%gl.length],col,sd:(ti+1)*1000+i*7,z:0});
+  });
+  Object.entries(words).forEach(([k,w])=>{
+    const n=(w.big?3:2)+Math.min(3,Math.floor(w.min/60));
+    for(let i=0;i<n;i++)want.set(`w-${hsh(k)}-${i}`,{txt:w.txt,col:w.col,sd:hsh(k)%5000+i*13+9000,z:w.big?1:2});
+  });
+  // Related words and sketches grow with study time on each topic and never move once placed.
+  Object.entries(rel).forEach(([k,r])=>{
+    const h=hsh(k)%5000;
+    r.W.slice(0,2+Math.floor(r.min/40)).forEach((w,i)=>want.set(`r-${h}-${i}`,{txt:w,col:r.col,sd:h+i*17+20000,z:3}));
+    r.S.slice(0,1+Math.floor(r.min/30)).forEach((k2,i)=>want.set(`k-${h}-${i}`,{txt:k2,col:r.col,sd:h+i*19+30000,z:4}));
+  });
+  bg.querySelectorAll('.g').forEach(el=>{if(!want.has(el.id))el.remove()});
+  want.forEach((w,id)=>{
+    if(document.getElementById(id))return;
+    const el=document.createElement('span'),z=w.z,sd=w.sd;
+    el.id=id;el.className='g'+['',' w',' t',' t r',' sk'][z];
+    if(z===4){const sz=46+rnd(sd+3)*30;el.innerHTML=`<svg viewBox="0 0 48 48" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${SK[w.txt]}</svg>`}
+    else el.textContent=z&&w.txt.length>16?w.txt.slice(0,15)+'…':w.txt;
+    Object.assign(el.dataset,{u:rnd(sd+1),s:rnd(sd+6)<.5?0:1,b:rnd(sd+7)<.88?1:0});
+    el.style.cssText=`top:${rnd(sd+2)*94}%;font-size:${[22,32,22,15,0][z]+rnd(sd+3)*[28,22,14,9,0][z]}px;--r:${rnd(sd+4)*50-25}deg;--d:${6+rnd(sd+5)*7}s;--gc:${w.col}`;
+    place(el);bg.appendChild(el);
+  });
+  const top=Object.entries(m).sort((a,b)=>b[1]-a[1])[0],th=Object.keys(m).length;
+  tintCol=top?TH.find(t=>t[0]===top[0])[2]:null;applyTint();
+  $('#world').textContent=entries.length?`Your study world: ${th} subject theme${th===1?'':'s'}, ${want.size} floating words, sketches and doodles. Keep studying to grow it.`:'Log a subject and your study world starts to grow.';
+}
+let scope='7d',tips=[],toastT,alertActs=[];
+let exams=rd('studybuddy.exams',[]);if(!Array.isArray(exams))exams=[];
+const saveX=()=>{try{localStorage.setItem('studybuddy.exams',JSON.stringify(exams))}catch{}};
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=d=>{const n=diff(d,today());if(n===0)return'Today';if(n===1)return'Yesterday';const[y,m,da]=parts(d);return `${MO[m-1]} ${da}, ${y}`};
+const CONF=['','Struggling','Shaky','Okay','Good','Confident'];
+function toast(msg,label,fn){
+  $('#tmsg').textContent=msg;const b=$('#tact');b.hidden=!fn;b.textContent=label||'';
+  b.onclick=()=>{fn();$('#toast').hidden=true};$('#toast').hidden=false;
+  clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,6000);
+}
+function syncConf(){document.querySelectorAll('#conf button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===f.elements.confidence.value)))}
+function prefill(sub,m){resetForm();if(sub)f.elements.subject.value=sub;if(m)f.elements.minutes.value=m;f.scrollIntoView({behavior:'smooth',block:'start'})}
+
+function render(){
+  const t=today(),from=addDays(t,-6);
+  $('#date').max=t;$('#goal').value=goal;$('#xdate').min=t;
+  const wk=entries.filter(e=>e.date>=from&&e.date<=t),total=wk.reduce((a,e)=>a+e.minutes,0),allMin=entries.reduce((a,e)=>a+e.minutes,0);
+  const sumBy=arr=>{const o={};arr.forEach(e=>o[e.subject]=(o[e.subject]||0)+e.minutes);return o};
+  const wkBy=sumBy(wk),by=scope==='7d'?wkBy:sumBy(entries);
+  const sorted=[...entries].sort(newest),subs={};
+  sorted.forEach(e=>{if(!subs[e.subject])subs[e.subject]={name:e.subject,last:e.date,conf:e.confidence}});
+  const list=Object.values(subs).map(s=>({...s,d:diff(s.last,t)})),weak=[...list].sort((a,b)=>a.conf-b.conf||a.last.localeCompare(b.last))[0];
+  const days=new Set(entries.map(e=>e.date));let streak=0,dd0=days.has(t)?t:addDays(t,-1);
+  while(days.has(dd0)){streak++;dd0=addDays(dd0,-1)}
+  const rem=goal*60-total,pct=Math.min(100,Math.round(total/(goal*60)*100)),hw=m=>{const h=hrs(m);return `${h} ${h===1?'hour':'hours'}`};
+  paintBg(streak);
+  // dashboard
+  $('#total').textContent=hrs(total)+' hrs';$('#totsub').textContent=`${fmt(total)} across ${wk.length} session${wk.length===1?'':'s'}`;
+  $('#weak').innerHTML=weak?`<i class="dot" style="background:hsl(${hue(weak.name)} 62% 52%)"></i>${esc(weak.name)}`:'–';
+  $('#weakn').textContent=weak?(()=>{const w=entries.filter(e=>e.subject===weak.name);return `Latest confidence ${weak.conf}/5 · avg ${(w.reduce((a,e)=>a+e.confidence,0)/w.length).toFixed(1).replace('.0','')}/5`})():'Log a session to spot weak topics';
+  $('#streak').textContent='🔥 '+streak+'-day streak';
+  $('#alltime').textContent=hrs(allMin)+' hrs';$('#allsub').textContent=`${entries.length} total session${entries.length===1?'':'s'} · ${list.length} subject${list.length===1?'':'s'}`;
+  $('#pbar').style.width=pct+'%';$('#pbar').className=pct>=100?'done':'';$('#pb').setAttribute('aria-valuenow',pct);
+  $('#ppct').textContent=pct+'%';$('#pof').textContent=`${hrs(total)} / ${goal} hrs`;
+  $('#ptxt').textContent=rem>0?`${hw(rem)} left to reach this week’s target`:'Weekly goal reached. Great work!';
+  const wm=[...Array(7)].map((_,i)=>{const dd=addDays(t,i-6);return[dd,entries.filter(e=>e.date===dd).reduce((a,e)=>a+e.minutes,0)]}),wmax=Math.max(60,...wm.map(x=>x[1]));
+  $('#week').innerHTML=wm.map(([dd,m])=>{const[y,mo,da]=parts(dd);return `<div class="day${dd===t?' now':''}" title="${dd}: ${fmt(m)}"><span class="col">${m?`<i style="height:${Math.max(8,m/wmax*100)}%"></i>`:''}</span><b>${'SMTWTFS'[new Date(y,mo-1,da).getDay()]}</b><small>${da}</small><em>${m?(m>=60?hrs(m)+'h':m+'m'):''}</em></div>`}).join('');
+  $('#say').textContent=!entries.length?"Hi! I'm your study buddy. Log a session and I'll keep watch.":pct>=100?"Goal smashed! Enjoy a well-earned break.":!days.has(t)?"Nothing logged yet today. Even 20 minutes counts!":pct>=50?"Past halfway to your weekly goal. Keep it rolling!":"Good start. Every session moves the bar.";
+  // chart (click a subject to filter the history)
+  const max=Math.max(1,...Object.values(by)),tot=Object.values(by).reduce((a,b)=>a+b,0),fsv=$('#fs').value;
+  $('#csub').textContent=(scope==='7d'?'Last 7 days':'All time')+' · click a subject to filter your history';
+  const lowBy={};(scope==='7d'?wk:entries).forEach(e=>lowBy[e.subject]=Math.min(lowBy[e.subject]||5,e.confidence));
+  $('#chart').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,m])=>`<div class="row" role="button" tabindex="0" data-s="${esc(s)}" aria-pressed="${fsv===s}" title="Click to filter history by ${esc(s)}"><div class="rh"><span><i class="dot" style="background:hsl(${hue(s)} 62% 52%)"></i>${esc(s)}</span><span>${fmt(m)} (${Math.round(m/tot*100)}%) · low ${lowBy[s]}/5</span></div><div class="bar"><i style="width:${m/max*100}%;background:hsl(${hue(s)} 62% 52%)"></i></div></div>`).join('')||`<p class="mut">${scope==='7d'?'No study time logged in the last 7 days. Log a session or switch to All time.':'No subjects studied yet. Add your first session on the left.'}</p>`;
+  // smart alerts: [style, message, detail, action label, action subject]
+  const al=[],xs=exams.map(x=>({...x,n:diff(t,x.date)})).filter(x=>x.n>=0).sort((a,b)=>a.n-b.n);
+  if(!entries.length)al.push(['info','Log your first study session to unlock reminders and progress alerts.','Alerts update instantly as you add, edit or delete sessions.']);
+  else{
+    list.filter(s=>s.d>=3).sort((a,b)=>a.conf-b.conf||b.d-a.d).forEach(s=>al.push([s.d>=5?'bad':'warn',`You haven’t studied ${esc(s.name)} for ${s.d} days. Time to revise it!`,`Last studied ${fd(s.last)} · Latest confidence ${s.conf}/5`,`Log ${s.name} session`,s.name]));
+    al.push(rem>0?[pct<40?'bad':'warn',`You’re ${hw(rem)} short of this week’s target.`,`${fmt(total)} logged in the last 7 days out of your ${goal}-hour weekly goal.`]:['ok',`Weekly goal achieved! You’ve logged ${hrs(total)} hours in the last 7 days.`,rem<0?`${fmt(-rem)} ahead of your ${goal}-hour target.`:`Right on target for your ${goal}-hour goal.`]);
+    if(weak&&weak.conf<=2)al.push(['warn',`${esc(weak.name)} is your weakest subject right now (latest confidence ${weak.conf}/5).`,'A short focused revision block can boost confidence before moving on.',`Log ${weak.name} session`,weak.name]);
+    else if(!list.some(s=>s.d>=3))al.push(['ok','All your subjects have been studied within the last 3 days. Great consistency!','Keep rotating subjects to stay sharp across every topic.']);
+    xs.filter(x=>x.n<=7).forEach(x=>al.push([x.n<=2?'bad':'info',`Upcoming exam: ${esc(x.title)} (${esc(x.subject)}) is ${x.n===0?'today':x.n===1?'tomorrow':'in '+x.n+' days'}.`,`Scheduled for ${fd(x.date)}.`,`Log ${x.subject} session`,x.subject]));
+    if(!days.has(t))al.push(['info','You haven’t logged any study today.','Even 20 minutes counts. Try a focus session.']);
+  }
+  alertActs=al.map(a=>a[4]?a[4]:null);
+  $('#alerts').innerHTML=`<div class="hd"><h2>Smart alerts &amp; reminders</h2><span class="pill">${al.length} alert${al.length===1?'':'s'}</span></div><div class="notes">`+al.map(([c,m,dt,lb],i)=>`<div class="alert ${c}"><i class="ai">${{bad:'!',warn:'!',info:'i',ok:'✓'}[c]}</i><div><b>${m}</b><span>${dt}</span>${lb?`<button type="button" class="chip" data-act="${i}">${esc(lb)}</button>`:''}</div></div>`).join('')+'</div>';
+  $('#schips').innerHTML=list.slice(0,4).map(s=>`<button type="button" class="chip" data-sj="${esc(s.name)}">${esc(s.name)}</button>`).join('');
+  // study coach (data-driven tips, each with an action)
+  tips=[];
+  const wkTop=Object.entries(wkBy).sort((a,b)=>b[1]-a[1]),neg=list.filter(s=>s.d>=3).sort((a,b)=>a.conf-b.conf||b.d-a.d)[0];
+  if(!entries.length)tips.push(['Get started','Log your first study block','Start with a 25-minute focus session on your toughest subject so Study Buddy can track confidence and spot neglected areas.','Start 25m focus','focus','Maths',25]);
+  else{
+    if(neg)tips.push(['Priority revision',`Reconnect with ${neg.name}`,`You last reviewed ${neg.name} ${neg.d} days ago (latest confidence ${neg.conf}/5). A 30-minute active recall review today will prevent forgetting.`,`Focus 30m on ${neg.name}`,'focus',neg.name,30]);
+    else if(weak)tips.push(['Confidence boost',`Strengthen ${weak.name}`,`${weak.name} currently has your lowest confidence (${weak.conf}/5). Try solving 5 practice problems instead of passive re-reading.`,`Log ${weak.name} session`,'log',weak.name,30]);
+    const ws=(neg||weak||{}).name||'Maths';
+    tips.push(rem>0?['Weekly pace',`${hrs(rem)}h left to hit your weekly goal`,`That breaks down into about ${Math.ceil(rem/45)} focused 45-minute sessions (or ${Math.ceil(rem/25)} Pomodoro 25-minute blocks). Consistency beats cramming!`,'Start 45m focus','focus',ws,45]:['Goal mastered','Target complete. Keep momentum light',`You’ve already cleared your ${goal}-hour target! Use light 20-minute spaced reviews to lock in high confidence.`,'Start 20m review','focus',ws,20]);
+    if(xs[0])tips.push(['Exam prep',`${xs[0].title} in ${xs[0].n} ${xs[0].n===1?'day':'days'}`,`Prioritize timed practice questions for ${xs[0].subject} over the next ${Math.max(1,xs[0].n)} day(s) and aim for confidence 4+/5.`,`Focus on ${xs[0].subject}`,'focus',xs[0].subject,25]);
+    else if(wkTop.length>1){const hi=wkTop[0],lo=wkTop[wkTop.length-1];tips.push(['Subject balance',`Balance time between ${hi[0]} & ${lo[0]}`,`You spent ${fmt(hi[1])} on ${hi[0]} this week vs ${fmt(lo[1])} on ${lo[0]}. Shift one block to keep subjects balanced.`,`Log ${lo[0]}`,'log',lo[0],30])}
+  }
+  $('#coach').innerHTML=tips.map((x,i)=>`<div class="tip"><span class="mut">${x[0]}</span><b>${esc(x[1])}</b><p>${esc(x[2])}</p><button type="button" class="chip" data-i="${i}">${esc(x[3])}</button></div>`).join('');
+  // exams
+  $('#xl').innerHTML=[...exams].sort((a,b)=>a.date.localeCompare(b.date)).map(x=>{const n=diff(t,x.date);return `<li class="item" style="--c:hsl(${hue(x.subject)} 62% 52%)"><div><b>${esc(x.title)}</b><div class="mut">${esc(x.subject)} · ${fd(x.date)} · ${n<0?'Passed':n===0?'Today':n===1?'Tomorrow':'in '+n+' days'}</div></div><button class="del" data-x="${x.id}" type="button">Delete</button></li>`}).join('')||'<li class="mut">No exams yet. Add one to get countdown reminders.</li>';
+  // form helpers + history
+  $('#subs').innerHTML=[...new Set(['Maths','Science','English','History','Geography','Computer Science',...list.map(s=>s.name)])].map(n=>`<option value="${esc(n)}">`).join('');
+  const cur=$('#fs').value;
+  $('#fs').innerHTML='<option value="">All subjects</option>'+list.map(s=>s.name).sort().map(n=>`<option>${esc(n)}</option>`).join('');
+  $('#fs').value=cur;
+  const fs=$('#fs').value,ff=$('#ff').value,fto=$('#fto').value,q=$('#fq').value.trim().toLowerCase();
+  const shown=sorted.filter(e=>(!fs||e.subject===fs)&&(!ff||e.date>=ff)&&(!fto||e.date<=fto)&&(!q||(e.subject+' '+(e.topic||'')).toLowerCase().includes(q)));
+  $('#hsum').textContent=entries.length?`(${entries.length})`:'';
+  $('#count').textContent=entries.length?`Showing ${shown.length} of ${entries.length} sessions · ${fmt(shown.reduce((a,e)=>a+e.minutes,0))} · newest first, auto-saved`:'';
+  $('#list').innerHTML=shown.map(e=>`<li class="item" style="--c:hsl(${hue(e.subject)} 62% 52%)"><div><b>${esc(e.subject)}</b>${e.topic?' – '+esc(e.topic):''}<div class="mut"><span title="${e.date}">${fd(e.date)}</span> · ${fmt(e.minutes)} · <span class="dots" title="Confidence ${e.confidence}/5">${'★'.repeat(e.confidence)}${'☆'.repeat(5-e.confidence)}</span> ${CONF[e.confidence]}</div></div><div class="acts"><button class="ghost" data-a="e" data-id="${e.id}">Edit</button><button class="del" data-a="d" data-id="${e.id}">Delete</button></div></li>`).join('')
+    ||(entries.length?'<li class="mut">No sessions match these filters. Try resetting them.</li>':'<li class="mut">No sessions yet. Log your first one above, or <button type="button" class="ghost" id="sample">load sample data</button></li>');
+}
+
+// ---- tabs, form helpers, chart/history filters ----
+function showTab(n){
+  document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===n;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});
+  ['coach','timer','exams'].forEach(k=>$('#p-'+k).hidden=k!==n);
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>f.elements.date.value=addDays(today(),+b.dataset.d));
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>f.elements.minutes.value=b.dataset.m);
+document.querySelectorAll('#conf button').forEach(b=>b.onclick=()=>{f.elements.confidence.value=b.dataset.v;syncConf();$('#e-confidence').textContent=''});
+document.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pr;$('#ff').value=n?addDays(today(),1-n):'';$('#fto').value='';render()});
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{scope=b.dataset.sc;document.querySelectorAll('[data-sc]').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('#chart').addEventListener('click',ev=>{const r=ev.target.closest('.row');if(!r)return;const s=r.dataset.s;$('#fs').value=$('#fs').value===s?'':s;setFold(false,true);render()});
+$('#chart').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.target.click()}});
+$('#coach').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const[,,,,ty,sub,m]=tips[b.dataset.i];
+  if(ty==='focus'){showTab('timer');$('#tsub').value=sub;setPreset(m)}else prefill(sub,m);
+});
+
+function loadSample(){
+  [[0,'Maths','Algebra',45,3],[1,'English','Essay writing',30,4],[1,'Computer Science','Loops',90,5],[2,'Maths','Geometry',60,4],[3,'History','World War II',55,3],[4,'Science','Physics: motion',40,2],[5,'Science','Chemistry',35,2],[6,'English','Reading',40,4],[6,'Maths','Revision',50,3]]
+    .forEach(([o,subject,topic,minutes,confidence],i)=>entries.push({id:'s'+i+Date.now().toString(36),date:addDays(today(),-o),subject,topic,minutes,confidence}));
+  if(!exams.length){exams=[{id:'x1',subject:'Science',title:'Unit 3 Chemistry Quiz',date:addDays(today(),5)},{id:'x2',subject:'Maths',title:'Algebra Benchmark Test',date:addDays(today(),11)}];saveX()}
+  save();render();
+}
+$('#alerts').addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(b&&alertActs[b.dataset.act])prefill(alertActs[b.dataset.act])});
+$('#schips').addEventListener('click',ev=>{const b=ev.target.closest('[data-sj]');if(b){f.elements.subject.value=b.dataset.sj;$('#e-subject').textContent=''}});
+$('#egoal').onclick=()=>{const g=$('#gedit');g.hidden=!g.hidden;if(!g.hidden)$('#goal').focus()};
+$('#goal').addEventListener('change',()=>setTimeout(()=>{if(!$('#e-goal').textContent)$('#gedit').hidden=true},0));
+$('#mload').onclick=()=>{$('#menu').open=false;loadSample()};
+$('#mclear').onclick=()=>{$('#menu').open=false;$('#clear').click()};
+document.addEventListener('click',ev=>{if(!ev.target.closest('#menu'))$('#menu').open=false});
+// ---- exams ----
+$('#xf').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const sub=$('#xsub').value.trim().replace(/\s+/g,' '),d=$('#xdate').value,ti=$('#xtitle').value.trim(),er={};
+  const m=sub?subjCheck(sub):'Enter a subject.';if(m)er.xsub=m;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<today())er.xdate='Pick today or a future date.';
+  if(!ti)er.xtitle='Enter an exam title.';
+  ['xsub','xdate','xtitle'].forEach(k=>$('#e-'+k).textContent=er[k]||'');
+  if(Object.keys(er).length)return;
+  exams.push({id:'x'+Date.now().toString(36),subject:sub.replace(/(^|\s)\p{L}/gu,c=>c.toUpperCase()),title:ti,date:d});
+  saveX();$('#xf').reset();render();toast('Exam added. You will get reminders as it gets closer.');
+});
+$('#xl').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-x]');if(!b)return;
+  const x=exams.find(q=>q.id===b.dataset.x);exams=exams.filter(q=>q.id!==b.dataset.x);saveX();render();
+  toast('Exam removed.','Undo',()=>{exams.push(x);saveX();render()});
+});
+
+// ---- focus timer (ring, tab-title countdown, chime, one-click log) ----
+const T={tot:1500,left:1500,run:false,done:false,iv:null,end:0};
+const mmss=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+function chime(){try{const c=new(window.AudioContext||window.webkitAudioContext)();[523.25,659.25,783.99].forEach((fq,i)=>{const o=c.createOscillator(),g=c.createGain(),st=c.currentTime+i*.14;o.frequency.value=fq;g.gain.setValueAtTime(.001,st);g.gain.exponentialRampToValueAtTime(.08,st+.03);g.gain.exponentialRampToValueAtTime(.0001,st+.45);o.connect(g);g.connect(c.destination);o.start(st);o.stop(st+.5)})}catch{}}
+function tDraw(){
+  $('#tdisp').textContent=mmss(T.left);$('#tring').style.strokeDashoffset=327*(1-T.left/T.tot);
+  $('#tstat').textContent=T.done?'Session complete. Nice focus! Log it below.':T.run?'Focusing… stay with it':T.left<T.tot?'Paused':'Ready to focus';
+  $('#tstart').textContent=T.run?'Pause':(T.left<T.tot&&!T.done)?'Resume':'Start';
+  $('#tlog').disabled=!(T.done||T.left<T.tot);
+  document.title=T.run?mmss(T.left)+' · Study Buddy':'Study Buddy – Smart Study Planner';
+}
+function tReset(m){clearInterval(T.iv);T.run=false;T.done=false;if(m)T.tot=m*60;T.left=T.tot;tDraw()}
+function setPreset(m){tReset(m);document.querySelectorAll('[data-tm]').forEach(x=>x.classList.toggle('on',+x.dataset.tm===m))}
+function tTick(){T.left=Math.max(0,Math.round((T.end-Date.now())/1000));if(!T.left){clearInterval(T.iv);T.run=false;T.done=true;chime()}tDraw()}
+$('#tstart').onclick=()=>{
+  if(T.run){clearInterval(T.iv);T.run=false}
+  else{if(T.done||!T.left)tReset();T.end=Date.now()+T.left*1000;T.run=true;T.iv=setInterval(tTick,250)}
+  tDraw();
+};
+$('#treset').onclick=()=>tReset();
+document.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{if(!T.run)setPreset(+b.dataset.tm)});
+$('#tlog').onclick=()=>{const secs=T.done?T.tot:T.tot-T.left;prefill($('#tsub').value.trim(),Math.max(1,Math.round(secs/60)))};
+
+// Subject validation: must look like a real subject; likely typos get a one-click "Did you mean" fix.
+const STEMS='math|algebra|calcul|geom|trigon|statist|arithmetic|numer|scien|phys|chem|bio|botan|zool|ecolog|geolog|astro|genetic|anatom|physiolog|environ|engl|literat|lang|grammar|writ|poet|comprehension|hindi|sanskrit|urdu|bengali|bangla|assamese|tamil|telugu|marathi|gujarati|punjabi|malayalam|kannada|odia|french|german|spanish|japanese|chinese|korean|arabic|russian|latin|italian|hist|civic|civil|politic|geog|econ|sociolog|psycholog|philosoph|anthropolog|archaeolog|social|commerce|account|business|financ|marketing|manage|legal|computer|program|coding|informat|software|data|algorithm|robot|electron|electric|mechanic|engineer|thermo|quantum|dynamic|material|architect|design|drawing|paint|music|danc|drama|theat|film|media|journal|educat|sport|yoga|health|nutrition|medic|nurs|pharm|agricult|horticult|vocational|reasoning|aptitude|general|moral|ethic|religio|craft|optic|fluid|organic|inorganic|analytic|linear|discrete|vector|logic|network|cyber|machine|artificial|web|develop|cloud|security|hardware|circuit|digital|signal|structural|surveying|immun|patholog|neuro|cogn|linguist|rhetoric|debate|speech|creative';
+const KNOWN=new RegExp('^(?:'+STEMS+')'),SHORT=/^(?:cs|ict|gk|evs|dsa|dbms|vlsi|os|oop|oops|ml|ai|ds|cn|toc|coa|hr|pe|law|art|arts|it|sql|css|html|php|cpp|gst)$/;
+const JK=/qwer|wert|tyui|yuio|uiop|asdf|sdfg|dfgh|fghj|ghjk|hjkl|zxcv|xcvb|cvbn|vbnm|^(?:xyz|abcd|blah|lorem|ipsum|dummy|random|nothing)$/;
+const CN=['Maths','Math','Mathematics','Algebra','Geometry','Calculus','Statistics','Science','Physics','Chemistry','Biology','English','Literature','Grammar','Hindi','Sanskrit','History','Geography','Civics','Economics','Accountancy','Commerce','Psychology','Sociology','Philosophy','Computer Science','Programming','Electronics','Music','Drawing','Environmental Science','Political Science','Business Studies'];
+const CW=new Set(CN.flatMap(c=>c.toLowerCase().split(' ')));
+let sugg=null;
+const ok=t=>KNOWN.test(t)||SHORT.test(t);
+const lw=x=>x.toLowerCase().match(/[a-z]+/g)||[];
+const isJunk=(t,st)=>t.length>2&&!SHORT.test(t)&&!/^[ivxlcdm]+$/.test(t)&&(JK.test(t)||/(.)\1\1/.test(t)||/[^aeiouy]{6}/.test(t)||(st&&!/[aeiouy]/.test(t)));
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const suggest=t=>{if(t.length<4||CW.has(t))return null;const th=ok(t)?1:t.length>6?2:1;for(const c of CN)for(const w of c.toLowerCase().split(' '))if(w.length>3&&!t.startsWith(w)&&!w.startsWith(t)&&lev(t,w)<=th)return c;return null};
+function subjCheck(x){
+  sugg=null;
+  if(/[^\p{L}\p{M}\p{N} .,&'()+\/-]/u.test(x))return 'Use only letters, numbers and simple punctuation in the subject.';
+  if(!/[a-z]/i.test(x))return /\p{L}/u.test(x)?'':'Subject must contain letters, e.g. Maths.';
+  const ts=lw(x),bad=`“${x}” doesn't look like a real subject.`;
+  if(ts.some(t=>!ok(t)&&isJunk(t,1)))return bad+' Please enter a proper one, e.g. Maths or Physics.';
+  for(const t of ts){const c=suggest(t);if(c){sugg=c;return `${bad} Did you mean ${c}?`}}
+  return ts.some(ok)?'':bad+' Use a standard subject name, e.g. Maths, Science or History.';
+}
+function addFix(){
+  const c=sugg,b=document.createElement('button');
+  b.type='button';b.className='ghost';b.textContent='Use '+c;b.style.cssText='padding:2px 10px;margin-left:6px';
+  b.onclick=()=>{f.elements.subject.value=c;$('#e-subject').textContent='';f.elements.subject.focus()};
+  $('#e-subject').appendChild(b);
+}
+f.elements.subject.addEventListener('input',()=>$('#e-subject').textContent='');
+f.elements.subject.addEventListener('blur',()=>{
+  const el=$('#e-subject'),x=f.elements.subject.value.trim().replace(/\s+/g,' ');
+  if(el.textContent||!x)return;
+  el.textContent=subjCheck(x);if(el.textContent&&sugg)addFix();
+});
+function resetForm(){
+  f.reset();editId=null;f.elements.date.value=today();
+  $('#sbtn').textContent='Save study session';$('#cancel').hidden=true;$('#ftitle').textContent='Log Study Session';
+  document.querySelectorAll('.err').forEach(x=>x.textContent='');syncConf();
+}
+f.addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const v={date:f.elements.date.value,subject:f.elements.subject.value.trim().replace(/\s+/g,' '),topic:f.elements.topic.value.trim(),minutes:Number(f.elements.minutes.value),confidence:Number(f.elements.confidence.value)};
+  const er={};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||v.date<'2000-01-01')er.date='Enter a valid date.';
+  else if(v.date>today())er.date="Date can't be in the future.";
+  sugg=null;
+  if(!v.subject)er.subject='Enter a subject.';else{const m=subjCheck(v.subject);if(m)er.subject=m}
+  if(v.topic&&lw(v.topic).some(t=>isJunk(t)))er.topic='That topic looks like random letters. Enter a real topic or leave it blank.';
+  if(f.elements.minutes.value===''||!Number.isInteger(v.minutes)||v.minutes<1||v.minutes>1440)er.minutes='Enter whole minutes from 1 to 1440.';
+  if(!(v.confidence>=1&&v.confidence<=5))er.confidence='Choose a rating from 1 to 5.';
+  ['date','subject','topic','minutes','confidence'].forEach(k=>$('#e-'+k).textContent=er[k]||'');
+  if(er.subject&&sugg)addFix();
+  if(Object.keys(er).length)return;
+  const ex=entries.find(e=>e.id!==editId&&e.subject.toLowerCase()===v.subject.toLowerCase());
+  v.subject=ex?ex.subject:v.subject.replace(/(^|\s)\p{L}/gu,c=>c.toUpperCase());
+  if(editId)Object.assign(entries.find(e=>e.id===editId),v);
+  else entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...v});
+  const msg=editId?'Changes saved.':'Session added.';
+  save();resetForm();render();
+  $('#msg').textContent=msg;setTimeout(()=>$('#msg').textContent='',2500);
+});
+$('#cancel').onclick=resetForm;
+$('#list').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.id==='sample'){loadSample();return}
+  const id=b.dataset.id,e=entries.find(x=>x.id===id);if(!e)return;
+  if(b.dataset.a==='d'){
+        entries=entries.filter(x=>x.id!==id);if(editId===id)resetForm();save();render();toast('Session deleted.','Undo',()=>{entries.push(e);save();render()});
+  }else{
+    editId=id;f.elements.date.value=e.date;f.elements.subject.value=e.subject;f.elements.topic.value=e.topic||'';f.elements.minutes.value=e.minutes;f.elements.confidence.value=e.confidence;syncConf();
+    $('#sbtn').textContent='Save changes';$('#cancel').hidden=false;$('#ftitle').textContent='Edit session';
+    f.scrollIntoView({behavior:'smooth'});
+  }
+});
+$('#goal').addEventListener('change',()=>{
+  const v=Number($('#goal').value);
+  if(!(v>0&&v<=100)){$('#e-goal').textContent='Enter 1 to 100 hours.';$('#goal').value=goal;return}
+  $('#e-goal').textContent='';goal=v;save();render();
+});
+$('#clear').onclick=()=>{if(entries.length&&confirm('Delete ALL sessions? This cannot be undone.')){entries=[];resetForm();save();render()}};
+['fs','ff','fto','fq'].forEach(i=>$('#'+i).addEventListener('input',render));
+$('#fc').onclick=()=>{['fs','ff','fto','fq'].forEach(i=>$('#'+i).value='');render()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+addEventListener('resize',()=>document.querySelectorAll('.g').forEach(place));
+setFold(rd('studybuddy.fold',false)===true);syncSwitch();resetForm();render();tDraw();showTab('coach');
+</script>
+</body></html>
