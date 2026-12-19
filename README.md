@@ -1,82 +1,119 @@
-# Study Buddy – Smart Study Planner
+# Study Buddy: Smart Study Planner
 
-A simple browser-based study tracker. Students log daily study sessions and get clear feedback: where their time goes, which subject is weakest, which subject has been neglected, and how far they are from a weekly study-hours goal.
+Study Buddy is a browser-based study planner that turns daily study logs into clear feedback. Students record what they studied, for how long and with what level of confidence. The application then shows where their time goes, which subjects are weak or neglected, and how far they are from a weekly study-hours goal.
 
-**Live app:** _add your GitHub Pages link here_
+The application requires no account, no login and no backend server. All data is stored in the browser using `localStorage`, and the application works on both laptop and phone screens.
 
-## Screenshots
-_Add screenshots here (dashboard on laptop, dashboard on phone, add/edit form, filtered history). Tip: use the "load sample data" link in the empty history to get realistic data._
+## Table of Contents
+1. [Features](#features)
+2. [Smart Alerts](#smart-alerts)
+3. [Additional Features](#additional-features)
+4. [Definitions](#definitions)
+5. [Design](#design)
+6. [Technology](#technology)
+7. [Running the Application](#running-the-application)
+8. [Deployment](#deployment)
+9. [Testing](#testing)
+10. [Data and Privacy](#data-and-privacy)
 
 ## Features
 
-| # | Feature | How it works |
-|---|---------|--------------|
-| F1 | Add an entry | Form with date, subject, optional topic, minutes, confidence (1–5). Rejects blank fields, minutes that are not whole numbers from 1 to 1440, confidence outside 1–5, and invalid or future dates. The subject must be a real subject: gibberish such as "asdfgh", random letters and unknown words are rejected, and likely typos get a one-click "Did you mean...?" fix. Topics are checked for obvious random letters. |
-| F2 | Saved history | All sessions listed newest first (the History card can be minimized and maximized with an icon, and remembers your choice) and stored in the browser's `localStorage`, so they survive refresh and reopening. No account or server. |
-| F3 | Edit and delete | Every record has Edit and Delete buttons. Dashboard, chart, progress and alerts re-render immediately. |
-| F4 | Filter and search | Filter by subject and date range, and search by subject or topic. |
-| F5 | Goal and dashboard | Weekly goal in hours; total hours for the last 7 days, study time per subject (bar chart), weakest subject, and a progress bar. |
-| F6 | Smart alerts | See below. |
+| Area | Description |
+|------|-------------|
+| Add a session | A form records the date, subject, optional topic, minutes studied and confidence (1 to 5). Blank required fields, minutes outside 1 to 1440, a missing confidence rating, invalid dates and future dates are rejected with a message beside the field. The subject must be a recognisable subject: random characters (for example "asdfgh") and unknown words are refused, and likely misspellings receive a one-click "Did you mean...?" suggestion. |
+| Saved history | Every session is listed newest first and stored in the browser, so records remain after a refresh or when the browser is reopened. |
+| Edit and delete | Any record can be corrected or removed. Deleting shows an Undo option. The dashboard, charts, progress bar and alerts update immediately after every change. |
+| Filter and search | History can be filtered by subject and by date range (with All, 7-day and 30-day presets) and searched by subject or topic. Selecting a subject in the chart also filters the history. |
+| Goal and dashboard | The weekly goal (in hours) is editable. The dashboard shows the hours studied in the last 7 days, the weakest subject, an all-time total, a study streak, a weekly progress bar with the remaining time, a study-time-per-subject chart (last 7 days or all time) and a day-by-day chart of the last 7 days. |
+| Smart alerts | Alerts are recalculated from the stored data whenever it changes. See the next section. |
 
-**Smart alerts** (recalculated after every add, edit or delete):
-- "You haven't studied *Science* for 3 days. Time to revise it!" for any subject whose last session was 3 or more days ago. It disappears when a recent session is added.
-- "You're 7 hours short of this week's target." based on the current week's total, or a success message when the goal is met.
-- A low-confidence reminder when a subject's latest confidence is 1 or 2.
-- A nudge when nothing has been logged today.
+## Smart Alerts
 
-**Extras:** a study-streak card, a 7-day activity strip, a "buddy" message that reacts to your weekly progress, and a **living background**: the subjects and topics you log float in the background in their own words, together with themed doodles (equations for Science and Maths, dates for History, code for Computer Science, maps for Geography, and so on). More minutes and longer streaks add more doodles, and the page tint follows your most-studied subject. Your subject and topic names float in the background too, together with related words and hand-drawn style sketches (for example a topic like "cells" brings in a cell, mitochondria and DNA). They grow with study time and stay until the sessions using them are deleted.
+- **Inactivity:** "You haven't studied Science for 3 days. Time to revise it!" appears for any subject last studied three or more days ago and disappears when a recent session is logged.
+- **Weekly target:** "You're 7 hours short of this week's target." is calculated from the current week's total and changes to a confirmation message when the goal is met.
+- **Low confidence:** a reminder appears when the weakest subject has a latest confidence rating of 1 or 2.
+- **Exams:** an alert appears for any exam due within seven days.
+- **Daily nudge:** a reminder appears when nothing has been logged today.
 
-**Definitions used**
-- "This week" = the last 7 days, including today and the 6 days before it.
-- Weakest subject = the subject with the lowest confidence on its most recent session (ties go to the subject studied least recently).
-- Study streak (bonus) = consecutive days, ending today or yesterday, with at least one session.
+Each alert includes a detail line, and where relevant an action button such as "Log Science session" that opens the form with the subject filled in.
 
-## Layout
-App bar with the streak pill, theme switch and a **Demo & Data** menu (load sample data / clear all). Below it: alert cards with one-click "Log <subject> session" actions, four KPI cards (the weekly goal progress has an **Edit goal** button), and the log form beside the subject chart. On phones everything stacks into one column.
+## Additional Features
 
-## Study tools and detail
-- **Smart alerts** have a message plus a detail line, a live "N active" count, and success states (weekly goal achieved, all subjects studied within 3 days). Exams due within 7 days raise their own alert.
-- **Study coach:** data-driven tips (priority revision, confidence boost, weekly pace, exam prep, subject balance), each with a one-click action.
-- **Focus timer:** 15, 25, 45 or 60 minute presets with a progress ring, tab-title countdown, a gentle chime and a "Log session" button that pre-fills the form.
-- **Exam countdown:** add exams with a date; they show days left and feed the alerts.
-- **Faster logging:** Today/Yesterday chips, duration presets and confidence buttons labelled Struggling to Confident.
-- **History and chart:** All/7d/30d presets, a summary line, friendly dates (Today, Yesterday), an All time / Last 7 days chart toggle, click a chart bar to filter the history, and an Undo toast after deleting.
+- **Study coach:** recommendations generated from the student's own data (priority revision, confidence boost, weekly pace, exam preparation and subject balance), each with a one-click action.
+- **Focus timer:** 15, 25, 45 and 60 minute presets with a progress ring, a countdown in the browser tab title, a completion chime and a button that pre-fills the form with the completed session.
+- **Exam countdown:** exams are stored with a date and show the days remaining. Upcoming exams feed the alerts and the study coach.
+- **Study streak:** the number of consecutive days with at least one logged session.
+- **Living background:** the subjects and topics entered by the student appear as floating words, together with related terms and line sketches (for example, the topic "cells" adds a cell, mitochondria and DNA). The background grows with study time and with the length of the streak, and an item remains until every session that uses it is deleted.
+- **Dark mode:** a switch in the header. The application follows the system setting until the user chooses a theme, and the choice is remembered. Colours change with a smooth transition.
+- **Collapsible history:** the history section can be minimised and restored, and the state is remembered.
+- **Demo and data menu:** loads fictional sample data or clears all entries.
 
-## Colour theory
-| Role | Colour | Why |
-|------|--------|-----|
-| Sections (cards) | Olive `#999900` (hue 60°, S 100%, L 30%) | Key colour. Dark text on it has about 5:1 contrast (white would only reach 3:1). |
-| Text, outlines, shadows | Deep violet `#241b52` (hue ~250°) | Complement of olive (240°), so the pair makes each other look more vivid. |
-| Buttons, progress bar, chart columns | Violet-blue `#4a3df0` (hue ~244°) | Complementary accent, used sparingly for actions and progress. |
-| Page background | Lavender `#f1ecff`, tinted by your top subject | Light tint of the complement, so olive stands out. |
-| Stat cards | Butter `#f5f0a6`, lime `#e2efa2`, amber `#ffe0a3` | Analogous to olive (39° to 70°) but lighter, so key numbers stand out as highlights. |
-| Alert notes | Amber, rose, leaf green, periwinkle pastels | Semantic hues kept at one pastel value and saturation so they feel like one family. |
+## Definitions
 
-Overall the page follows a 60-30-10 balance: about 60% light lavender, 30% olive, 10% violet accents. Muted text inside sections uses full dark ink and error messages sit in white chips, because red on olive only reaches about 2:1.
+- **This week** means the last 7 days, including today and the 6 days before it.
+- **Weakest subject** is the subject whose most recent session has the lowest confidence rating. Ties are resolved in favour of the subject studied least recently.
+- **Study streak** counts consecutive days, ending today or yesterday, that contain at least one session.
 
-**Dark mode:** a sun/moon switch in the header. It follows your system setting until you pick one, then remembers your choice in the browser. The same complementary scheme is kept: deep violet page, dark olive sections, violet outlines and cream text (about 6:1 contrast), with a smooth fade between themes (disabled for people who prefer reduced motion).
+## Design
 
-## Tools and libraries
-- HTML, CSS and vanilla JavaScript in a single file (`index.html`)
-- Browser `localStorage` for persistence
-- No frameworks, no external libraries, no fonts or CDNs, no API keys or secrets
-- The chart is drawn with plain HTML/CSS bars
+The interface uses a complementary colour scheme built around olive `#999900` for content sections.
 
-## Run locally
-Open `index.html` in any modern browser.
+| Role | Colour | Rationale |
+|------|--------|-----------|
+| Sections | Olive `#999900` (hue 60) | Key colour. Dark text on it has a contrast ratio of about 5:1. |
+| Text and outlines | Deep violet `#241b52` (hue about 250) | Complement of olive, which makes both colours appear more vivid. |
+| Buttons and progress | Violet-blue `#4a3df0` (hue about 244) | Complementary accent, used sparingly for actions and progress. |
+| Page background | Lavender `#f1ecff`, tinted by the most-studied subject | Light tint of the complement, which lets the olive sections stand out. |
+| Summary cards | Butter `#f5f0a6`, lime `#e2efa2`, amber `#ffe0a3` | Analogous to olive and lighter in value, so key figures read as highlights. |
+| Alerts | Amber, rose, leaf green and periwinkle pastels | Semantic colours kept at a single pastel value and saturation. |
 
-## Deploy (GitHub Pages)
+The proportions follow a 60-30-10 balance: approximately 60 percent light background, 30 percent olive and 10 percent violet accents. Dark mode keeps the same scheme with a deep violet background, dark olive sections, violet outlines and cream text.
+
+The layout adapts from a two-column arrangement on laptops to a single column on phones. Controls are labelled and keyboard accessible, and animations and transitions are disabled for users who prefer reduced motion.
+
+## Technology
+
+| Category | Tool | Purpose |
+|----------|------|---------|
+| Markup | HTML5 | Page structure, forms and semantic elements |
+| Styling | CSS3 (custom properties, grid, flexbox) | Responsive layout, theming and transitions |
+| Logic | Vanilla JavaScript | Validation, date calculations, charts, timer, coach and alerts |
+| Persistence | Web Storage API (`localStorage`) | Browser-only storage of sessions, goal, exams and preferences |
+| Audio | Web Audio API | Completion chime for the focus timer |
+| Graphics | Inline SVG and CSS | Sketches, icons, timer ring and bar charts |
+
+No frameworks, external libraries, fonts, CDNs, trackers, passwords or API keys are used. The application is a single `index.html` file and requires no build step. It is designed for current versions of Chrome, Edge, Firefox and Safari.
+
+```text
+study-buddy/
+├── index.html   Application (markup, styles and scripts)
+└── README.md
+```
+
+## Running the Application
+
+Open `index.html` in a modern web browser. No installation is required.
+
+## Deployment
+
 1. Push `index.html` and `README.md` to a public GitHub repository.
-2. Go to **Settings → Pages**, set the source to the `main` branch (root), and save.
-3. Open the published link in a private/incognito window to confirm it works without login.
+2. In the repository, open **Settings**, then **Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch**, choose the `main` branch and the `/ (root)` folder, and save.
+4. The site is published at `https://<username>.github.io/<repository>/` and opens without a login.
 
-## Data
-All data is stored only in your own browser. The sample data is fictional.
+## Testing
 
-## Quick test checklist
-1. Add a Science session dated 4 days ago: the "haven't studied Science" alert appears.
-2. Add a Science session dated today: the alert disappears.
-3. Set the goal to 10 and log 3 hours: the alert says 7 hours short.
-4. Edit and delete a session: totals, chart and alerts update at once.
-5. Try blank fields, `-5` minutes and a future date: each is rejected with a message.
-6. Refresh the page: all data is still there.
+The following scenarios describe the expected behaviour:
+
+1. Log a Science session dated four days ago. The inactivity alert for Science appears.
+2. Log a Science session dated today. The Science alert disappears and the weekly shortfall decreases.
+3. Set the weekly goal to 10 hours and log 3 hours in the last 7 days. The alert reports that the student is 7 hours short.
+4. Edit and delete a session. Totals, charts, progress and alerts update immediately, and Undo restores a deleted session.
+5. Submit blank fields, negative minutes, zero minutes, a future date or an invalid date. Each is rejected with a message.
+6. Enter an unrecognisable subject such as "asdfgh". The session is rejected. Enter "Chemestry" and the suggestion "Chemistry" is offered.
+7. Refresh the page or reopen the browser. All sessions, the goal, exams and theme are retained.
+8. Toggle dark mode. The theme changes smoothly and persists after a refresh.
+
+## Data and Privacy
+
+All data remains in the user's browser and is never transmitted. The sample data supplied with the application is entirely fictional. Clearing the browser's site data removes all stored sessions.
